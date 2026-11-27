@@ -1,0 +1,1 @@
+Coloque aqui as fotos reais dos produtos (veja assets/data/fotos.js).
