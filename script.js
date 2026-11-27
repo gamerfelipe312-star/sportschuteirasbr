@@ -2445,6 +2445,15 @@
         } catch (er) { /* sem rede por um instante: tenta de novo no próximo ciclo */ }
       };
 
+      // QR Code desenhado aqui a partir do próprio código copia e cola (sem depender da imagem do gateway)
+      const qrLocal = (txt) => {
+        try {
+          if (typeof qrcode !== 'function' || !txt) return '';
+          const q = qrcode(0, 'M'); q.addData(String(txt)); q.make();
+          return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+        } catch (er) { return ''; }
+      };
+
       const mostrarPix = (d) => {
         pararTimers();
         gravaPix(d);
@@ -2453,7 +2462,7 @@
           <p class="ckp__chip" data-ckp-st><i></i>Aguardando pagamento</p>
           <h2 class="ck__h">Pague com Pix</h2>
           <p class="ckp__val">Valor total<b>${money(d.total)}</b></p>
-          ${d.qr_img ? `<div class="ckp__qr"><img src="data:image/png;base64,${esc(d.qr_img)}" alt="QR Code do Pix" width="220" height="220"></div>` : ''}
+          ${qrLocal(d.copyPaste) ? `<div class="ckp__qr" role="img" aria-label="QR Code do Pix">${qrLocal(d.copyPaste)}</div>` : (d.qr_img ? `<div class="ckp__qr"><img src="data:image/png;base64,${esc(d.qr_img)}" alt="QR Code do Pix" width="220" height="220"></div>` : '')}
           <p class="ckp__timer">${icon('clock')}<span>O código expira em <b data-ckp-t>--:--</b></span></p>
           <label class="ckp__code"><span>Pix copia e cola</span><textarea readonly rows="3" data-ckp-code>${esc(d.copyPaste)}</textarea></label>
           <button class="ck__btn" type="button" data-copiar-pix>Copiar código Pix</button>

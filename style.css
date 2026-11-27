@@ -2040,3 +2040,5 @@ body:has(.co) .wa-float { display: none; }
 .ckp__okic .ico { width: 32px; height: 32px; }
 .ckp .ck__btn { max-width: 420px; }
 .ck__sum[hidden], .ck__help[hidden], .ck__aside[hidden], .ck-steps[hidden] { display: none !important; }
+
+.ckp__qr svg { display: block; width: 220px; max-width: 100%; height: auto; }
