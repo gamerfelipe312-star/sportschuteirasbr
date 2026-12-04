@@ -25,7 +25,7 @@ window.SC_CONFIG = {
     { icone: 'tag', texto: 'Black Friday: 3 pares por R$ 329,99', link: '#promocoes' },
     { icone: 'frete', texto: 'Frete grátis para todo o Brasil', link: '#entrega' },
     { icone: 'seguro', texto: 'Compra 100% segura', link: '#privacidade' },
-    { icone: 'pix', texto: 'Pix com aprovação na hora', link: '#pagamento' },
+    { icone: 'chat', texto: 'Pagamento combinado pelo WhatsApp', link: '#pagamento' },
     { icone: 'brinde', texto: 'Bolsa e meião de brinde em toda compra', link: '#promocoes' },
     { icone: 'novo', texto: 'Lançamentos de campo e futsal: Nike, Adidas, Joma e mais', link: '#lancamentos' }
   ],
@@ -152,13 +152,6 @@ window.SC_CONFIG = {
     prazoExtra: '' // ex.: 'Adiciona 1 a 2 dias úteis ao prazo de envio.'
   },
 
-  pagamento: {
-    descontoPix: 0,      // 0 = sem desconto extra no Pix (a promoção já é o preço final). Ex.: 0.05 = 5%
-    somentePix: true,    // true = só aceita Pix (esconde cartão e parcelamento)
-    parcelasMax: 10,     // até 10x sem juros
-    parcelaMinima: 30    // valor mínimo de cada parcela, em reais
-  },
-
   frete: {
     gratisAcima: 0,      // 0 = frete Econômico grátis em todo pedido, para todo o Brasil (ex.: 299 = grátis a partir de R$ 299; null desativa)
     // Valores e prazos por região de destino (estimativa exibida ao cliente)
@@ -176,12 +169,10 @@ window.SC_CONFIG = {
   },
 
   checkout: {
-    // 'venopag'  -> Pix real: o checkout gera o QR Code pela função /api/pix (Netlify) e confirma o pagamento sozinho
-    // 'whatsapp' -> envia o pedido completo para o WhatsApp da loja (modo antigo, só como reserva)
+    // 'whatsapp' -> ao finalizar, abre o WhatsApp da loja (loja.whatsapp) com o pedido completo e o total; o pagamento é combinado na conversa
     // 'shopify'  -> monta o link de carrinho da Shopify (precisa de shopifyVariantId em cada tamanho)
     // 'url'      -> envia para urlBase?itens=SKU:QTD,SKU:QTD (checkout próprio ou de terceiros)
-    modo: 'venopag',
-    apiUrl: '/api',      // funções do Pix (netlify/functions). Credenciais ficam só nas variáveis de ambiente da Netlify
+    modo: 'whatsapp',
     shopifyDominio: '', // ex.: 'sua-loja.myshopify.com'
     urlBase: ''
   },
