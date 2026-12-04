@@ -2333,29 +2333,62 @@
       const montarMensagem = () => {
         const pg = pagamentoAtual();
         const r = resumoHTML(pg);
+        const nomeLoja = String(LOJA.nome || 'SPORTS CHUTEIRAS').toUpperCase();
         const L = [];
-        L.push(`*Novo pedido · ${LOJA.nome}*`, '');
-        if (val('nome')) L.push(`*Cliente:* ${val('nome')}`, '');
-        L.push('*Itens*');
+        L.push(`⚽🔥 *${nomeLoja} | NOVO PEDIDO*`, '');
+        L.push('Olá! Gostaria de confirmar meu pedido e realizar o pagamento via PIX.', '');
+
+        // produtos (um bloco por modelo/tamanho)
+        L.push('📦 *PRODUTOS:*', '');
         r.linhas.forEach((l) => {
-          const sku = (l.p.tamanhos.find((t) => t.tamanho === l.tam) || {}).sku || l.p.id;
-          L.push(`${l.qtd}x ${l.p.nome}`, `   Tamanho ${l.tam} · ${sku} · ${money(l.total)}`);
+          L.push(`• ${l.p.nome}`, `• Numeração: ${l.tam}`, `• Quantidade: ${l.qtd}`);
+          L.push(`• Valor: ${l.qtd > 1 ? `${money(l.total)} (${l.qtd} × ${money(l.unit)})` : money(l.unit)}`, '');
         });
-        if (r.bumpItens.length) {
-          L.push('', `*Personalização* (+${money(r.bumpValor)})`);
-          r.bumpItens.forEach((b) => L.push(`${r.bumpItens.length > 1 ? `Par ${b.i + 1} · ` : ''}${b.p.nome} (tam. ${b.tam})`, `   Pé esquerdo: ${b.esq.trim() || '—'}`, `   Pé direito: ${b.dir.trim() || '—'}`));
+
+        // promoção aplicada (preço original, preço da promoção e economia)
+        if (r.pr.desconto > 0) {
+          L.push('🏷️ *PROMOÇÃO:*', `${paresTxt(r.pr.pares)} por ${money(r.sub)} (de ${money(r.pr.bruto)}, economia de ${money(r.pr.desconto)})`, '');
         }
-        if (r.pr.desconto) L.push('', `Produtos (${paresTxt(r.pr.pares)}): ${money(r.pr.bruto)}`, `${PROMO.titulo}: -${money(r.pr.desconto)}`);
-        if (r.pr.brinde) L.push(`Brinde: ${r.pr.brinde}`);
-        L.push('', `Subtotal: ${money(r.sub)}`);
-        L.push(`Frete (${r.op ? `${r.op.nome}, ${r.op.prazo}` : 'a calcular'}): ${r.op ? (r.op.preco ? money(r.op.preco) : 'grátis') : 'a calcular'}`);
-        if (r.bumpValor) L.push(`Personalização: +${money(r.bumpValor)}`);
-        L.push(`*Total: ${money(r.total)}*`);
-        L.push('Forma de pagamento: a combinar pelo WhatsApp');
-        L.push('', '*Entrega*', val('nome'), `${val('rua')}, ${val('numero')}${val('compl') ? ` - ${val('compl')}` : ''}`, `${val('bairro')} - ${val('cidade')}/${val('uf')}`, `CEP ${fmtCEP(val('cep'))}`);
-        L.push('', '*Contato*', `WhatsApp: ${val('whats')}`, `CPF: ${val('cpf')}`);
-        if (val('email')) L.push(`E-mail: ${val('email')}`);
-        if (val('obs')) L.push('', `Obs.: ${val('obs')}`);
+        // brindes do combo
+        if (r.pr.brinde) L.push('🎁 *BRINDES:*', String(r.pr.brinde), '');
+
+        // personalização (order bump), quando escolhida
+        if (r.bumpItens.length) {
+          L.push(`✍️ *PERSONALIZAÇÃO:* +${money(r.bumpValor)}`);
+          r.bumpItens.forEach((b) => {
+            L.push(`${r.bumpItens.length > 1 ? `Par ${b.i + 1} · ` : ''}${b.p.nome} (tam. ${b.tam})`, `Pé esquerdo: ${b.esq.trim() || '—'} | Pé direito: ${b.dir.trim() || '—'}`);
+          });
+          L.push('');
+        }
+
+        // entrega: modalidade, valor e prazo
+        if (r.op) {
+          L.push('🚚 *ENTREGA:*', [r.op.nome, r.op.preco ? money(r.op.preco) : '', r.op.prazo].filter(Boolean).join(' · '), '');
+        }
+
+        L.push(`💰 *TOTAL: ${money(r.total)}*`, '');
+
+        // cliente
+        L.push('👤 *CLIENTE:*', val('nome'), '');
+        if (val('whats')) L.push('📞 *TELEFONE:*', val('whats'), '');
+        if (val('email')) L.push('✉️ *E-MAIL:*', val('email'), '');
+
+        // endereço
+        const end = [];
+        if (val('cep')) end.push(`CEP ${fmtCEP(val('cep'))}`);
+        const ruaNum = [val('rua'), val('numero')].filter(Boolean).join(', ');
+        const rua = [ruaNum, val('compl')].filter(Boolean).join(' - ');
+        if (rua) end.push(rua);
+        const cidadeUf = [val('cidade'), val('uf')].filter(Boolean).join('/');
+        const bairroCid = [val('bairro'), cidadeUf].filter(Boolean).join(' - ');
+        if (bairroCid) end.push(bairroCid);
+        if (end.length) L.push('📍 *ENDEREÇO:*', ...end, '');
+
+        if (val('obs')) L.push('📝 *OBSERVAÇÕES:*', val('obs'), '');
+
+        L.push('💳 *PAGAMENTO:* PIX', '');
+        L.push('Por favor, enviem a chave Pix ou o QR Code para que eu possa realizar o pagamento e confirmar meu pedido.', '');
+        L.push('Assim que realizar o pagamento, enviarei o comprovante por aqui. ✅');
         return L.join('\n');
       };
 
