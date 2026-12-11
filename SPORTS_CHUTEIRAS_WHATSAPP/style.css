@@ -1,7 +1,7 @@
 /* VOICE  loja de chuteiras premium: escura, minimalista, segura; o produto é o protagonista
    IDEA   vitrine de loja especializada à noite: fundo preto, luz de estúdio sobre cada chuteira colorida
    PICTURE fotos de produto em estúdio escuro com spotlight; banners com recortes coloridos e linhas de campo
-   COLOUR fundo #05070c, superfícies #0a0f1a/#0e1524, texto #f5f8ff, linhas #16203a, verde #3ecf8e só para economia
+   COLOUR fundo #05070c, superfícies #0a0f1a/#0e1524, texto #f5f8ff, linhas #16203a, verde Pix #3ecf8e só para economia
    TYPE   Archivo variável: 62% de largura e peso 850-900 em títulos e banners, 100% no texto, 87% nos preços
    LAYOUT estrutura das lojas de referência: anúncios, cabeçalho preto, banners, vitrines com "Ver tudo", grade 2/3/4 */
 
@@ -29,7 +29,7 @@
   --text-2: #b8c3d9;
   --text-3: #8593ad;
   --studio: #0b1120;
-  --eco: #3ecf8e;
+  --pix: #3ecf8e;
   --alert: #ff6b5e;
   --blue: #1f6fff;
   --blue-royal: #0b47d9;
@@ -157,6 +157,8 @@ table { border-collapse: collapse; width: 100%; }
 .price__row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 .price__old { color: var(--text-3); font-size: 13px; text-decoration: line-through; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .price__now { font-size: 19px; font-weight: 750; font-stretch: 87%; letter-spacing: -.01em; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.price__pix { color: var(--pix); font-size: 14px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.price__pix small { font-size: inherit; font-weight: 500; }
 .price__inst { color: var(--text-3); font-size: 13px; line-height: 1.35; }
 .price__inst b { font-weight: 650; color: var(--text-2); white-space: nowrap; }
 .price--soldout .price__now { color: var(--text-3); }
@@ -232,7 +234,7 @@ table { border-collapse: collapse; width: 100%; }
 .suggest__name { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .suggest__name mark { background: none; color: inherit; font-weight: 700; }
 .suggest__price { font-size: 14px; font-weight: 700; font-stretch: 87%; }
-.suggest__price span { color: var(--eco); font-weight: 600; margin-left: 6px; }
+.suggest__price span { color: var(--pix); font-weight: 600; margin-left: 6px; }
 .suggest__all { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px; border-top: 1px solid var(--line); font-weight: 600; font-size: 14px; }
 .suggest__all:hover, .suggest__all[aria-selected="true"] { background: var(--surface-3); }
 .suggest__empty { padding: 16px; font-size: 14px; color: var(--text-2); }
@@ -662,6 +664,8 @@ table { border-collapse: collapse; width: 100%; }
 .buy .price__oldrow { display: flex; align-items: center; gap: 10px; }
 .buy .price__old { font-size: 15px; }
 .buy .price__now { font-size: clamp(30px, 4vw, 38px); }
+.buy .price__pix { font-size: 17px; }
+.buy .price__pix small { color: var(--text-2); }
 .buy .price__inst { font-size: 15px; }
 .inst-toggle { margin-top: 4px; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 4px; }
 .inst-toggle .ico { width: 16px; height: 16px; transition: transform .2s; }
@@ -696,7 +700,7 @@ table { border-collapse: collapse; width: 100%; }
 .ship-opt { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--surface-2); border-radius: var(--r); }
 .ship-opt b { white-space: nowrap; }
 .ship-opt span { color: var(--text-2); }
-.ship-opt .is-free { color: var(--eco); }
+.ship-opt .is-free { color: var(--pix); }
 .shipcalc__note { font-size: 13px; color: var(--text-2); }
 .trust { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 4px 0; }
 .trust li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.35; }
@@ -723,7 +727,7 @@ table { border-collapse: collapse; width: 100%; }
 .buybar.is-on { transform: none; }
 .buybar__name { font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .buybar__price { font-weight: 750; font-stretch: 87%; font-size: 18px; white-space: nowrap; }
-.buybar__price span { color: var(--eco); font-size: 13px; font-weight: 600; margin-left: 6px; font-stretch: 100%; }
+.buybar__price span { color: var(--pix); font-size: 13px; font-weight: 600; margin-left: 6px; font-stretch: 100%; }
 .buybar .btn { min-height: 46px; padding: 0 20px; }
 @media (min-width: 1024px) { .buybar { display: none; } }
 
@@ -754,7 +758,7 @@ table { border-collapse: collapse; width: 100%; }
 .cart__meter b { white-space: nowrap; }
 .meter { margin-top: 8px; height: 6px; border-radius: 3px; background: #1b2742; overflow: hidden; }
 .meter span { display: block; height: 100%; background: var(--blue); border-radius: 3px; transition: width .4s var(--ease); }
-.meter.is-full span { background: var(--eco); }
+.meter.is-full span { background: var(--pix); }
 .line { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .line__img { display: block; background: var(--studio); aspect-ratio: 1; border-radius: var(--r); overflow: hidden; }
 .line__img img { width: 100%; height: 100%; object-fit: contain; }
@@ -779,8 +783,9 @@ table { border-collapse: collapse; width: 100%; }
 .totals__row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .totals__row > span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .totals__row--total { padding-top: 8px; border-top: 1px solid var(--line); font-size: 18px; font-weight: 750; font-stretch: 87%; }
+.totals__pix { text-align: right; color: var(--pix); font-weight: 700; font-size: 15px; }
 .totals__inst { text-align: right; color: var(--text-2); font-size: 13px; margin-top: -4px; }
-.totals .free { color: var(--eco); font-weight: 600; }
+.totals .free { color: var(--pix); font-weight: 600; }
 .cart-ship { display: grid; gap: 10px; margin-top: 18px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); }
 .cart-ship__t { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
 .cart-ship__t .ico { width: 20px; height: 20px; }
@@ -932,29 +937,29 @@ body.is-locked .wa-float { display: none; }
 }
 
 /* ---------- Promoção "leve mais, pague menos" ---------- */
-.price__kit { display: grid; gap: 1px; color: var(--eco); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.price__kit { display: grid; gap: 1px; color: var(--pix); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .price__kit b { font-weight: 800; }
 .kit { padding: 16px; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--surface); }
 .kit__t { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 12px; }
-.kit__t .ico { width: 18px; height: 18px; color: var(--eco); }
+.kit__t .ico { width: 18px; height: 18px; color: var(--pix); }
 .kit__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 6px; }
 @media (max-width: 420px) { .kit { padding: 14px 12px; } .kit__list small { font-size: 10.5px; } }
 .kit__list li { display: grid; gap: 2px; padding: 12px 6px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); text-align: center; }
 .kit__list li { cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
 .kit__list li:hover { border-color: var(--blue); }
-.kit__list li.is-on { border-color: var(--eco); box-shadow: inset 0 0 0 2px var(--eco); background: var(--surface); }
+.kit__list li.is-on { border-color: var(--pix); box-shadow: inset 0 0 0 2px var(--pix); background: var(--surface); }
 .kit__list span { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
 .kit__list b { font-size: clamp(15px, 4.2vw, 19px); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.kit__list small { font-size: 11.5px; white-space: nowrap; color: var(--eco); font-weight: 600; }
+.kit__list small { font-size: 11.5px; white-space: nowrap; color: var(--pix); font-weight: 600; }
 .kit__gift { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
-.kit__gift .ico { width: 20px; height: 20px; color: var(--eco); flex: none; }
+.kit__gift .ico { width: 20px; height: 20px; color: var(--pix); flex: none; }
 .kit__note { margin-top: 8px; font-size: 12px; color: var(--text-3); }
 .kitbox { display: grid; gap: 20px; align-items: center; padding: clamp(18px, 3vw, 32px); border-radius: var(--r-xl); border: 1px solid var(--line-2); background: radial-gradient(120% 140% at 0% 0%, #17251f 0%, var(--surface) 55%); }
 .kitbox__txt p { margin: 8px 0 16px; color: var(--text-2); font-size: 15px; max-width: 46ch; }
 .kitbox .kit { background: transparent; border: 0; padding: 0; }
 @media (min-width: 900px) { .kitbox { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } }
 .kitmeter p { margin: 0; }
-.kitmeter__gift { color: var(--eco); font-weight: 700; white-space: nowrap; }
+.kitmeter__gift { color: var(--pix); font-weight: 700; white-space: nowrap; }
 .kitmeter__ship { margin-top: 8px !important; font-size: 12px; color: var(--text-3); }
 
 /* brinde em todos os itens */
@@ -1068,7 +1073,7 @@ body.is-locked .wa-float { display: none; }
 .card__buy { border-radius: 8px; min-height: 44px; font-size: 13.5px; }
 .card__img { padding: 2%; transform: scale(1.12); }
 
-/* ==============================================================
+/* =====================================================================
    REVISÃO DE DESIGN: loja limpa, cores sólidas, bordas discretas
    Sem brilho, neon, gradientes, sombras fortes ou efeitos decorativos
    ===================================================================== */
@@ -1160,7 +1165,7 @@ body.is-locked .wa-float { display: none; }
 .dropdown, .suggest, .drawer, .sheet, .modal, .cart, .qb { box-shadow: 0 4px 16px rgba(11, 18, 32, .16); }
 .card__badges .badge--top { display: none; }
 
-/* ==============================================================
+/* =====================================================================
    Modelo de referência: fundo branco, texto preto, fonte normal (sem condensada)
    ===================================================================== */
 *:not(.logo):not(.logo *) { font-stretch: 100% !important; }
@@ -1178,6 +1183,7 @@ body { color: #111; font-family: "Archivo", "Helvetica Neue", Arial, system-ui, 
 .card__name a { font-weight: 400; color: #111; }
 .card .price { margin-top: 8px; }
 .card .price__now { color: #111; font-size: clamp(17px, 4.9vw, 21px); font-weight: 800; letter-spacing: 0; }
+.card .price__now::after { content: " no Pix"; font-weight: 800; }
 .card .price__old { color: #777; font-size: 14px; text-decoration: line-through; }
 .card .gift-tag { color: #555; font-size: 13px; font-weight: 400; margin-top: 4px; }
 .card .gift-tag .ico { color: #555; }
@@ -1202,25 +1208,33 @@ body { color: #111; font-family: "Archivo", "Helvetica Neue", Arial, system-ui, 
 
 .camp--img img{border:1px solid #e3e5ea;border-radius:4px;box-sizing:border-box}
 
-/* Card no modelo de referência: corpo cinza claro, preço em caixa */
+/* Card no modelo de referência: corpo cinza claro, preço em caixa com ícone Pix */
 .card { border-radius: 10px; overflow: hidden; background: #fff; border: 1px solid #ececef; }
 .card__body { background: #f5f5f7; padding: 12px 12px 14px; }
 .card__name { margin: 0; }
 .card .price { margin-top: 10px; }
 .card .price__row { display: flex; align-items: center; gap: 8px; background: #e9e9ed; border-radius: 6px; padding: 10px 12px; }
+.card .price__row::before { content: ""; flex: none; width: 18px; height: 18px; background: no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2332bcad' d='M12 1.6 5.8 7.8a3.2 3.2 0 0 0 0 4.5l.9.9 2-2-.9-.9a.4.4 0 0 1 0-.6L12 6.4l3.2 3.3a.4.4 0 0 1 0 .6l-.9.9 2 2 .9-.9a3.2 3.2 0 0 0 0-4.5zM12 22.4l6.2-6.2a3.2 3.2 0 0 0 0-4.5l-.9-.9-2 2 .9.9a.4.4 0 0 1 0 .6L12 17.6l-3.2-3.3a.4.4 0 0 1 0-.6l.9-.9-2-2-.9.9a3.2 3.2 0 0 0 0 4.5z'/></svg>"); }
 .card .price__now { font-size: clamp(17px, 4.9vw, 20px); }
+.card .price__now::after { content: " no Pix"; font-size: .72em; font-weight: 600; color: #555; }
 .card .price__inst { display: none !important; }
 .card .gift-tag { margin-top: 8px; }
 .card__buy { border-radius: 8px; }
 .card .price { display: block; width: 100%; min-width: 0; }
 .card .price__row { flex-flow: row nowrap; width: 100%; box-sizing: border-box; padding: 9px 10px; gap: 6px; white-space: nowrap; }
+.card .price__row::before { width: 16px; height: 16px; }
 .card .price__now { font-size: clamp(15px, 4.3vw, 18px); display: inline; }
+.card .price__now::after { font-size: .7em; }
 .card .gift-tag span { white-space: nowrap; font-size: 12px; }
 
+/* ícone oficial do Pix */
+.card .price__row::before { background: no-repeat center/contain url("data:image/png;base64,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"); }
 
 /* preço do card: sem texto extra, cabe na caixa */
+.card .price__now::after { content: none !important; }
 .card .price__row { justify-content: flex-start; gap: 8px; padding: 10px 12px; }
 .card .price__now { font-family: inherit; font-size: clamp(17px, 4.8vw, 20px); font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; line-height: 1.1; color: #111; }
+.card .price__row::before { width: 20px; height: 20px; }
 
 /* oferta de kits no card */
 .card .price__kit { display: flex !important; flex-direction: column; gap: 4px; margin-top: 8px; }
@@ -1337,6 +1351,7 @@ body { color: #111; font-family: "Archivo", "Helvetica Neue", Arial, system-ui, 
 /* preço integrado, sem caixa */
 .card .price { margin-top: 0; }
 .card .price__row { background: none; padding: 0; border-radius: 0; gap: 6px; align-items: center; }
+.card .price__row::before { width: 14px; height: 14px; }
 .card .price__now { font-size: clamp(17px, 4.9vw, 20px); font-weight: 800; color: #111; letter-spacing: 0; }
 /* kits 2 e 3 pares: uma linha discreta */
 .card .price__kit { display: flex !important; flex-direction: row; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; }
@@ -1408,7 +1423,9 @@ a, button, [role="button"], label, summary { -webkit-tap-highlight-color: transp
 /* ===== Preço no modelo da referência: texto direto, sem caixa nem ícone ===== */
 .card__name { font-weight: 400; font-size: 14px; color: #111; }
 .card .price__row { display: block; background: none; padding: 0; }
+.card .price__row::before { content: none !important; display: none; }
 .card .price__now { display: inline; font-size: clamp(16px, 4.6vw, 19px); font-weight: 800; color: #111; letter-spacing: 0; white-space: nowrap; }
+.card .price__now::after { content: " no Pix" !important; font-size: 1em; font-weight: 800; color: #111; }
 .card .price__old { display: block; margin-top: 2px; font-size: 14px; color: #777; }
 .card .price__kit { margin-top: 3px; gap: 0 10px; }
 .card .price__kit > span { font-size: 13px !important; color: #333 !important; }
@@ -1941,6 +1958,7 @@ body:has(.co) .wa-float { display: none; }
 .ck .bump input[type=checkbox] { accent-color: #3a9f14; }
 .ck .bump__sum { color: #4a4f58; }
 @media (max-width: 380px) { .ck .bump__row { grid-template-columns: 76px minmax(0, 1fr); } .ck .bump__img { width: 76px; height: 76px; } }
+.ck__pay-logo { flex: none; width: 34px; height: 34px; object-fit: contain; }
 .ck__pay-t strong { font-size: 19px; font-weight: 600; color: var(--ck-t); }
 .ck .bump__pair, .co .ck .bump__pair:has(input:checked) { border: 1px solid #cfe6c3; box-shadow: none; background: #fff; }
 .ck .bump__pick, .ck .bump__pick span, .ck .bump__pair .field > span { color: #4a4f58; }
@@ -1996,4 +2014,29 @@ body:has(.co) .wa-float { display: none; }
   .hdr__icons .icon-btn, .hdr__menu { width: 36px; }
 }
 
+/* Checkout: painel do Pix (QR Code, copia e cola, timer, status) */
+.ckp { display: grid; justify-items: center; text-align: center; padding-top: 4px; }
+.ckp .ck__h { margin-top: 14px; text-align: center; }
+.ckp__chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: #eef3ff; color: #1f6fff; font-size: 13px; font-weight: 600; }
+.ckp__chip i { width: 8px; height: 8px; border-radius: 50%; background: #1f6fff; animation: ckpPulse 1.4s ease-in-out infinite; }
+@keyframes ckpPulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.ckp__chip--ok { background: #e7f7ee; color: #0f8a4a; }
+.ckp__chip--exp { background: #fdecec; color: #c0392b; }
+.ckp__val { display: grid; gap: 2px; margin: 8px 0 14px; color: #5a606a; font-size: 14px; }
+.ckp__val b { color: #0b0d12; font-size: 30px; font-weight: 800; letter-spacing: .01em; }
+.ckp__qr { padding: 12px; border: 1px solid #dfe3ea; border-radius: 12px; background: #fff; }
+.ckp__qr img { display: block; width: 220px; max-width: 100%; height: auto; }
+.ckp__timer { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 4px; color: #5a606a; font-size: 14px; }
+.ckp__timer .ico { width: 17px; height: 17px; }
+.ckp__timer b { color: #0b0d12; font-variant-numeric: tabular-nums; }
+.ckp__code { display: grid; gap: 6px; width: 100%; margin-top: 10px; text-align: left; font-size: 13px; color: #5a606a; }
+.ckp__code textarea { width: 100%; padding: 10px 12px; border: 1px solid #cfd5df; border-radius: 6px; background: #f6f7f9; color: #2b3038; font: 12px/1.4 ui-monospace, Menlo, monospace; word-break: break-all; resize: none; }
+.ckp__how { width: 100%; margin: 22px 0 6px; padding: 0 0 0 20px; text-align: left; color: #5a606a; font-size: 14px; line-height: 1.5; }
+.ckp__how li { margin-bottom: 6px; padding-left: 2px; }
+.ckp__lead { max-width: 44ch; margin: 8px 0 0; color: #5a606a; font-size: 15px; line-height: 1.5; }
+.ckp__lead b { color: #0b0d12; }
+.ckp__ok, .ckp__exp { display: grid; justify-items: center; padding: 18px 0; }
+.ckp__okic { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 14px; border-radius: 50%; background: #19b36b; color: #fff; }
+.ckp__okic .ico { width: 32px; height: 32px; }
+.ckp .ck__btn { max-width: 420px; }
 .ck__sum[hidden], .ck__help[hidden], .ck__aside[hidden], .ck-steps[hidden] { display: none !important; }

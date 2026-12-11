@@ -1,6 +1,11 @@
-# SPORTS CHUTEIRAS — configuração do Netlify (site estático, sem build, sem funções)
+# SPORTS CHUTEIRAS — configuração do Netlify (site estático, sem build)
 [build]
   publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["assets/data/config.js", "assets/data/produtos.js"]
 
 [[headers]]
   for = "/*"

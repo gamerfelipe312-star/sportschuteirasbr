@@ -2,5 +2,9 @@
   "name": "sports-chuteiras",
   "private": true,
   "version": "1.0.0",
-  "description": "Loja SPORTS CHUTEIRAS (site estático). Finalização de pedidos pelo WhatsApp."
+  "type": "module",
+  "description": "Loja SPORTS CHUTEIRAS (site estático) + funções Netlify do Pix (VenoPag)",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
 }

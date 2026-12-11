@@ -12,6 +12,10 @@
   'use strict';
 
   const CFG = window.SC_CONFIG || {};
+  // Finalização do pedido pelo WhatsApp: o checkout com Pix pelo gateway (modo 'venopag') foi removido.
+  // Se o config.js ainda estiver com o modo antigo, a loja finaliza pelo WhatsApp.
+  CFG.checkout = Object.assign({}, CFG.checkout);
+  if (!CFG.checkout.modo || CFG.checkout.modo === 'venopag') CFG.checkout.modo = 'whatsapp';
   const PRODUTOS = Array.isArray(window.SC_PRODUTOS) ? window.SC_PRODUTOS : [];
   // Fotos extras (assets/data/fotos.js): trocam o desenho provisório ou entram depois das fotos que o produto já tem; fotos enviadas pelo painel têm prioridade.
   (function () {
@@ -32,7 +36,8 @@
     });
   })();
   const LOJA = Object.assign({ nome: 'SPORTS CHUTEIRAS' }, CFG.loja);
-  const PAG = { parcelasMax: 1, parcelaMinima: 30 }; // pagamento combinado pelo WhatsApp: sem parcelamento no site
+  const PAG = Object.assign({ descontoPix: 0, parcelasMax: 10, parcelaMinima: 30, somentePix: true }, CFG.pagamento); // padrão da loja: só Pix, sem desconto extra
+  if (PAG.somentePix) PAG.parcelasMax = 1; // somente Pix: sem parcelamento no cartão
   const FRETE_CFG = Object.assign({ gratisAcima: null, tabela: {} }, CFG.frete);
   const BUMP_CFG = Object.assign({ ativo: false, preco: 0, maxCaracteres: 15, titulo: 'Personalize sua chuteira', texto: '', prazoExtra: '' }, CFG.orderBump);
   const TROCAS = Object.assign({ prazoArrependimento: 7, prazoTroca: 30, primeiraTrocaGratis: false }, CFG.trocas);
@@ -93,11 +98,14 @@
      ========================================================= */
   const temPromo = (p) => p.precoPromocional != null && p.precoPromocional < p.preco;
   const precoDe = (p) => (temPromo(p) ? p.precoPromocional : p.preco);
+  const pix = (v) => round2(v * (1 - PAG.descontoPix));
   const parcelas = (v) => {
     const n = Math.max(1, Math.min(PAG.parcelasMax, Math.floor(v / PAG.parcelaMinima)));
     return { n, valor: round2(v / n) };
   };
   const descontoPct = (p) => (temPromo(p) ? Math.round((1 - p.precoPromocional / p.preco) * 100) : 0);
+  const PIX_PCT = Math.round(PAG.descontoPix * 100);
+  const TEM_PIX = PAG.descontoPix > 0;
 
   /* Promoção "leve mais, pague menos" (config.js → promocao) */
   const PROMO = (() => {
@@ -216,7 +224,7 @@
     sg: { h1: 'Chuteiras trava mista SG', sub: 'Pinos de alumínio e travas de nylon para gramado úmido, alto ou pesado: tração onde a trava comum escorrega.', filtro: (p) => p.categoria === 'sg', trava: 'sg' },
     futsal: { h1: 'Chuteiras futsal', sub: 'Solado liso de borracha para quadra: aderência no giro e controle no toque.', filtro: (p) => p.categoria === 'futsal', trava: 'futsal' },
     lancamentos: { h1: 'Lançamentos', sub: 'Os modelos que acabaram de chegar à loja.', filtro: (p) => p.lancamento, recorte: 'sc-025', ordem: 'lancamentos', esconde: 'novo' },
-    promocoes: { h1: 'Promoções', sub: PROMO.ativa ? `${PROMO.pacotes.map((k) => `${paresTxt(k.pares)} por ${money(k.total)}`).join(' · ')}${PROMO.brindes.length ? ` · ${brindesTxt()}` : ''}. Combine modelos e cores à vontade.` : 'Chuteiras com preço reduzido.', filtro: (p) => temPromo(p) || naPromo(p), recorte: 'sc-028', ordem: 'desconto', esconde: 'promo' },
+    promocoes: { h1: 'Promoções', sub: PROMO.ativa ? `${PROMO.pacotes.map((k) => `${paresTxt(k.pares)} por ${money(k.total)}`).join(' · ')}${PROMO.brindes.length ? ` · ${brindesTxt()}` : ''}. Combine modelos e cores à vontade.` : `Chuteiras com preço reduzido.${TEM_PIX ? ` Pagando no Pix, você ainda tem ${PIX_PCT}% de desconto.` : ''}`, filtro: (p) => temPromo(p) || naPromo(p), recorte: 'sc-028', ordem: 'desconto', esconde: 'promo' },
     'mais-vendidos': { h1: 'Mais vendidos', sub: 'Os modelos que os nossos clientes mais levam.', filtro: (p) => p.maisVendido, recorte: 'sc-174', ordem: 'mais-vendidos', esconde: 'top' }
   };
 
@@ -574,10 +582,11 @@
     } else {
       h += `<div class="price__row"><strong class="price__now">${temPromo(p) ? '<span class="sr">Por </span>' : ''}${money(v)}</strong>${temPromo(p) ? `<s class="price__old"><span class="sr">De </span>${money(p.preco)}</s>` : ''}</div>`;
     }
+    if (TEM_PIX) h += `<span class="price__pix">${money(pix(v))} <small>no Pix${pdp ? ` (${PIX_PCT}% de desconto)` : ''}</small></span>`;
     if (naPromo(p) && PROMO.maior && PROMO.maior.pares > 1) h += `<span class="price__kit">${PROMO.pacotes.filter((k) => k.pares > 1).map((k) => `<span>${k.pares} pares <b>${money(k.total)}</b></span>`).join('')}</span>`;
     h += parc.n > 1
       ? `<span class="price__inst">${pdp ? 'ou' : 'em até'} <b>${parc.n}x</b> de <b>${money(parc.valor)}</b> sem juros${pdp ? ' no cartão' : ''}</span>`
-      : '<span class="price__inst">Pagamento combinado pelo WhatsApp</span>';
+      : PAG.somentePix ? '<span class="price__inst price__inst--pix">Pagamento somente via <b>Pix</b></span>' : '<span class="price__inst">à vista no cartão</span>';
     return h + '</div>';
   }
 
@@ -780,7 +789,7 @@
           this.box.innerHTML = `<p class="suggest__label">Produtos</p>${res.slice(0, 6).map((p) => `
             <a class="suggest__item" role="option" aria-selected="false" href="#produto-${p.slug}" data-href="#produto-${p.slug}" id="sg-${esc(p.id)}">
               <img src="${esc(p.imagens[0])}" alt="" width="56" height="56" loading="lazy">
-              <span><span class="suggest__name">${Busca.marcar(p.nome, q)}</span><span class="suggest__price">${money(precoDe(p))}</span></span>
+              <span><span class="suggest__name">${Busca.marcar(p.nome, q)}</span><span class="suggest__price">${money(precoDe(p))}${TEM_PIX ? `<span>${money(pix(precoDe(p)))} no Pix</span>` : ''}</span></span>
             </a>`).join('')}
             <a class="suggest__all" role="option" aria-selected="false" href="#busca" data-href="#busca" data-all>Ver ${plural(res.length, 'resultado', 'resultados')} para “${esc(q)}”${icon('arrow')}</a>`;
           const all = $('[data-all]', this.box);
@@ -912,6 +921,7 @@
     const opcoes = Frete.estado.uf ? Frete.opcoes(sub) : [];
     const freteValor = op ? op.preco : 0;
     const total = round2(sub + freteValor);
+    const totalPix = round2(pix(sub) + freteValor);
     const parc = parcelas(total);
     lista.insertAdjacentHTML('beforeend', `
       <div class="cart-ship">
@@ -925,10 +935,12 @@
         <div class="totals__row"><span>Subtotal</span><span>${money(sub)}</span></div>
         <div class="totals__row"><span>Frete</span><span>${op ? (op.preco ? money(op.preco) : '<span class="free">Grátis</span>') : 'Calcule acima'}</span></div>
         <div class="totals__row totals__row--total"><span>Total</span><span>${money(total)}</span></div>
+        ${TEM_PIX ? `<p class="totals__pix">ou ${money(totalPix)} no Pix</p>` : ''}
         ${parc.n > 1 ? `<p class="totals__inst">em até ${parc.n}x de ${money(parc.valor)} sem juros</p>` : ''}
       </div>
       <div class="cart__actions">
-        <button class="btn btn--primary btn--block" type="button" data-action="checkout">Finalizar compra${icon('arrow')}</button>
+        <button class="btn btn--primary btn--block" type="button" data-action="checkout">Finalizar compra (com endereço)${icon('arrow')}</button>
+        <a class="btn btn--gold btn--block mt-8" href="${esc(waLink(pedidoRapidoMsg()))}" target="_blank" rel="noopener">${icon('chat')}Pedir direto no WhatsApp</a>
         <button class="cart__cont" type="button" data-close>Continuar comprando</button>
       </div>`;
     animaTotal(total);
@@ -1246,11 +1258,12 @@
     const conf = confiancaHTML();
     // Faixas editoriais com fotos reais (Puma Future e Mercurial Society)
     const D = 'assets/img/destaques/';
+    const IMG_PIX = 'data:image/webp;base64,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';
     const IMG_SEG = 'data:image/webp;base64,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';
     const selo = (cor, svg, t, s) => `<li class="selo" style="--c:${cor}"><span class="selo__ico${svg.startsWith('<img') ? ' selo__ico--img' : ''}">${svg}</span><span class="selo__txt"><b>${t}</b><small>${s}</small></span></li>`;
     const SV = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const SELOS = [
-      selo('#13a89a', SV('<path d="M4 5.5h16v10H9.5L5.5 19v-3.5H4z"/>'), 'Pagamento no WhatsApp', 'Dados enviados na conversa'),
+      selo('#13a89a', `<img src="${IMG_PIX}" alt="" width="40" height="39">`, 'Pix', 'Chave enviada no WhatsApp'),
       selo('#1f6fff', SV('<path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7M6.5 18.2a1.7 1.7 0 100-.01M17 18.2a1.7 1.7 0 100-.01"/>'), 'Frete grátis', 'Todo o Brasil'),
       selo('#1b9a4a', `<img src="${IMG_SEG}" alt="" width="76" height="45">`, 'Compra segura', 'Seus dados protegidos'),
       selo('#111111', SV('<path d="M4 12a8 8 0 0113.8-5.5M20 12a8 8 0 01-13.8 5.5M18.2 3v3.8h-3.8M5.8 21v-3.8h3.8"/>'), `Troca em ${TROCAS.prazoTroca} dias`, 'Tamanho e modelo'),
@@ -1322,11 +1335,11 @@
   }
 
   function faqHomeHTML() {
-    const F = FRETE_CFG, T = CFG.trocas || {}, ck = (CFG.checkout || {}).modo || 'whatsapp';
+    const P = PAG, F = FRETE_CFG, T = CFG.trocas || {}, ck = (CFG.checkout || {}).modo || 'whatsapp';
     const prazoTxt = 'até 10 dias no frete grátis, ou até 3 dias no frete expresso (R$ 30,00)';
     const itens = [
       ['Como comprar?', `<p>Escolha a chuteira, selecione o tamanho e adicione ao carrinho. No carrinho, informe o CEP e finalize. ${ck === 'whatsapp' ? 'O pedido chega pronto no nosso WhatsApp e confirmamos tudo com você antes do pagamento.' : 'Você conclui o pagamento no checkout seguro.'}</p>`],
-      ['Quais formas de pagamento?', '<p>O pagamento é combinado diretamente pelo WhatsApp: depois que você envia o pedido, enviamos os dados de pagamento na própria conversa.</p>'],
+      ['Quais formas de pagamento?', PAG.somentePix ? `<p>Aceitamos somente Pix. Ao finalizar o pedido pelo WhatsApp, enviamos a chave Pix ou o QR Code.</p>` : `<p>Pix${TEM_PIX ? ` (com ${PIX_PCT}% de desconto)` : ''} e cartão de crédito em até ${P.parcelasMax}x sem juros (parcela mínima de ${money(P.parcelaMinima)}).</p>`],
       ['Quanto tempo demora a entrega?', `<p>${esc(F.postagem || '')} Depois da postagem, o prazo é ${prazoTxt}. Na página do produto você calcula o prazo exato pelo CEP.</p>`],
       ['Como acompanhar meu pedido?', '<p>Assim que o pedido é postado, enviamos o código de rastreio. Você acompanha pela página <a class="link" href="#rastreamento">Rastrear pedido</a>.</p>'],
       ['Como funciona a troca?', `<p>Você tem ${T.prazoTroca || 30} dias para trocar tamanho ou modelo${T.primeiraTrocaGratis ? ', e a primeira troca é por nossa conta' : ''}. Pelo Código de Defesa do Consumidor, também pode desistir da compra em até ${T.prazoArrependimento || 7} dias após o recebimento. Veja a <a class="link" href="#trocas">política de trocas</a>.</p>`],
@@ -1766,7 +1779,7 @@
             <li>${icon('shield')}<div><b>Compra segura</b><span>Dados protegidos</span></div></li>
             <li>${icon('return')}<div><b>Troca de tamanho</b><span>Em até ${TROCAS.prazoTroca} dias</span></div></li>
             <li>${icon('truck')}<div><b>Envio nacional</b><span>Postagem em até 1 dia útil</span></div></li>
-            <li>${icon('chat')}<div><b>Pagamento pelo WhatsApp</b><span>Dados de pagamento na conversa</span></div></li>
+            ${TEM_PIX ? `<li>${icon('qr')}<div><b>${PIX_PCT}% off no Pix</b><span>Desconto na hora</span></div></li>` : `<li>${icon('qr')}<div><b>${PAG.somentePix ? 'Somente Pix' : 'Pix ou cartão'}</b><span>${PAG.somentePix ? 'Chave enviada no WhatsApp' : `Até ${PAG.parcelasMax}x sem juros`}</span></div></li>`}
           </ul>
 
           <div class="acc">
@@ -1793,7 +1806,7 @@
               <p>${esc(FRETE_CFG.postagem || '')}</p>
               <ul>
                 ${FRETE_CFG.gratisAcima === 0 ? '<li>Frete grátis para todo o Brasil.</li>' : FRETE_CFG.gratisAcima != null ? `<li>Frete grátis  para compras a partir de ${money(FRETE_CFG.gratisAcima)}.</li>` : ''}
-                <li>O prazo começa a contar depois da confirmação do pagamento.</li>
+                <li>O prazo começa a contar depois que confirmamos o pagamento do Pix pelo WhatsApp.</li>
                 <li>Você recebe o código de rastreamento por WhatsApp e e-mail assim que o pedido for postado.</li>
               </ul>
               <p><a class="link" href="#entrega">Prazos por região</a></p>
@@ -1810,7 +1823,7 @@
         </div>
       </div>
       ${railHTML('r-rel', 'Você também pode gostar', relacionados, { link: `#${p.categoria}`, linkTxt: `Ver ${c.nome.toLowerCase()}` })}
-      ${disp ? `<div class="buybar" data-buybar aria-hidden="true"><div><p class="buybar__name">${esc(p.nome)}</p><p class="buybar__price">${money(precoDe(p))}</p></div><button class="btn btn--primary" type="button" data-buybar-go tabindex="-1">Comprar</button></div>` : ''}`;
+      ${disp ? `<div class="buybar" data-buybar aria-hidden="true"><div><p class="buybar__name">${esc(p.nome)}</p><p class="buybar__price">${money(precoDe(p))}${TEM_PIX ? `<span>${money(pix(precoDe(p)))} no Pix</span>` : ''}</p></div><button class="btn btn--primary" type="button" data-buybar-go tabindex="-1">Comprar</button></div>` : ''}`;
 
     function montar() {
       // dados estruturados para Google
@@ -2006,13 +2019,14 @@
     const sub = Carrinho.subtotal();
     const op = Frete.estado.uf ? Frete.escolhido(sub) : null;
     const frete = op ? op.preco : 0;
+    const desc = pagamento === 'pix' && TEM_PIX ? round2(sub - pix(sub)) : 0;
     const bumpItens = Bump.itens();
     const bumpValor = Bump.total();
-    const total = round2(sub + frete + bumpValor);
+    const total = round2(sub - desc + frete + bumpValor);
     const parc = parcelas(round2(sub + frete));
     const pr = Carrinho.promo();
     return {
-      total, sub, frete, op, linhas, parc, pr, bumpItens, bumpValor,
+      total, sub, frete, desc, op, linhas, parc, pr, bumpItens, bumpValor,
       html: `<h2 class="display">Resumo do pedido</h2>
         ${linhas.map((l) => `<div class="co__item"><img src="${esc(l.p.imagens[0])}" alt="" width="64" height="64"><div>${esc(l.p.nome)}<small>Tamanho ${esc(l.tam)} · ${l.qtd} un.</small></div><b>${money(l.total)}</b></div>`).join('')}
         <div class="totals">
@@ -2020,8 +2034,10 @@
           <div class="totals__row"><span>Subtotal</span><span>${money(sub)}</span></div>
           <div class="totals__row"><span>Frete${op ? ` (${op.nome})` : ''}</span><span>${op ? (op.preco ? money(op.preco) : '<span class="free">Grátis</span>') : 'Informe o CEP'}</span></div>
           ${bumpValor ? `<div class="totals__row totals__row--bump"><span>Personalização (${plural(bumpItens.length, 'par', 'pares')})</span><span>+${money(bumpValor)}</span></div>` : ''}
+          ${desc ? `<div class="totals__row"><span>Desconto Pix (${PIX_PCT}%)</span><span class="free">-${money(desc)}</span></div>` : ''}
           <div class="totals__row totals__row--total"><span>Total</span><span>${money(total)}</span></div>
           ${pagamento === 'cartao' && parc.n > 1 ? `<p class="totals__inst">em até ${parc.n}x de ${money(parc.valor)} sem juros</p>` : ''}
+          ${pagamento !== 'pix' && TEM_PIX ? `<p class="totals__pix">ou ${money(round2(pix(sub) + frete))} no Pix</p>` : ''}
         </div>
         <p class="co__note">${icon('lock')} Seus dados estão protegidos.</p>`
     };
@@ -2029,7 +2045,7 @@
   function renderResumoCheckout() {
     const boxes = $$('[data-resumo]');
     if (!boxes.length) return;
-    const pg = 'whatsapp';
+    const pg = ($('input[name="pagamento"]:checked') || {}).value || 'pix';
     const r = resumoHTML(pg);
     boxes.forEach((b) => { b.innerHTML = r.html; });
     $$('[data-pay-total]').forEach((x) => { x.textContent = money(r.total); });
@@ -2044,6 +2060,24 @@
     return dv(9) === Number(s[9]) && dv(10) === Number(s[10]);
   };
 
+  function pedidoRapidoMsg() {
+    const r = resumoHTML('pix');
+    // frete: o escolhido pelo cliente; sem CEP informado, a opção padrão da loja (sem misturar as duas)
+    const op = r.op || Frete.escolhido(Carrinho.subtotal());
+    const total = r.op ? r.total : round2(r.total + (op ? op.preco : 0));
+    const L = [`⚽🔥 *${LOJA.nome} | PEDIDO*`, '', 'Olá! Quero fazer este pedido e realizar o pagamento via PIX.', '', '📦 *PRODUTOS:*'];
+    r.linhas.forEach((l) => L.push(`• ${l.qtd}x ${l.p.nome}${l.p.cor && !l.p.nome.includes(l.p.cor) ? ` (${l.p.cor})` : ''} · Numeração ${l.tam} · ${money(l.total)}`));
+    L.push('', `🏷️ *PROMOÇÃO:* ${r.pr.desconto ? `${paresTxt(r.pr.pares)} por ${money(r.pr.bruto - r.pr.desconto)} (de ${money(r.pr.bruto)}, economia de ${money(r.pr.desconto)})` : `${paresTxt(r.pr.pares)} por ${money(r.pr.bruto)}`}`);
+    const bi = r.bumpItens || [];
+    if (bi.length) {
+      L.push('', `➕ *ADICIONAIS:* ${BUMP_CFG.titulo || 'Personalização'} (+${money(r.bumpValor)})`);
+      bi.forEach((b) => L.push(`• ${bi.length > 1 ? `Par ${b.i + 1} · ` : ''}${b.p.nome} (nº ${b.tam}) · Pé esquerdo: ${b.esq.trim() || '—'} · Pé direito: ${b.dir.trim() || '—'}`));
+    }
+    L.push('', `🎁 *BRINDES:* ${r.pr.brinde || 'nenhum'}`);
+    L.push('', `🚚 *ENTREGA:* ${op ? `${op.nome} · ${op.preco ? money(op.preco) : 'R$ 0,00'} · ${op.prazo}` : 'a definir'}`);
+    L.push('', `💰 *TOTAL: ${money(total)}*`, '', '💳 *PAGAMENTO:* PIX', '', 'Vou enviar meu nome e endereço de entrega por aqui. Por favor, enviem a chave Pix ou QR Code para que eu possa realizar o pagamento. ✅');
+    return L.join('\n');
+  }
   function paginaCheckout() {
     if (!Carrinho.linhas().some((l) => !l.semEstoque)) {
       return {
@@ -2052,6 +2086,7 @@
       };
     }
     const d = dadosCliente();
+    const pagamento = d.pagamento || 'pix';
     const ufOpts = UFS.map((u) => `<option value="${u}"${(d.uf || Frete.estado.uf) === u ? ' selected' : ''}>${u}</option>`).join('');
     const campo = (id, rotulo, attrs = '', cls = '') => `<label class="field ${cls}"><span>${rotulo}</span><input class="input" id="co-${id}" name="${id}" value="${esc(d[id] || '')}" ${attrs}><span class="field__err" data-err-for="${id}" hidden></span></label>`;
     const OK = '<svg class="ckf__ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -2064,7 +2099,7 @@
         <ol class="ck-steps" aria-label="Etapas da compra">
           <li class="is-done"><i>${icon('check')}</i><span>Carrinho</span></li>
           <li class="is-on" data-ck-s="1" aria-current="step"><i>${icon('truck')}</i><span>Entrega</span></li>
-          <li data-ck-s="2"><i>${icon('card')}</i><span>Pagamento</span></li>
+          <li data-ck-s="2"><i>${icon('chat')}</i><span>Confirmação</span></li>
         </ol>
         ${ajuda}
         <div class="ck__grid co">
@@ -2097,7 +2132,7 @@
                 <h2 class="ck__h">Dados para nota fiscal</h2>
                 ${fld('cpf', 'CPF', 'inputmode="numeric" autocomplete="off" maxlength="14" required')}
 
-                <button class="ck__btn" type="button" data-ck-next>Continuar para pagamento</button>
+                <button class="ck__btn" type="button" data-ck-next>Revisar pedido</button>
                 <p class="ck__fine">${icon('lock')}<span>Ambiente seguro. Seus dados são usados só para processar o pedido.</span></p>
               </div>
 
@@ -2106,21 +2141,18 @@
                 <div class="ck__rowline"><span class="ck__ri">${icon('chat')}</span><b>Comentários adicionais</b><button class="ck__lnk" type="button" data-ck-obs>Adicionar</button></div>
                 <div data-obs-box hidden><label class="ckf ckf--ta"><textarea class="ckf__in" id="co-obs" name="obs" rows="3" maxlength="400" placeholder=" ">${esc(d.obs || '')}</textarea><span class="ckf__lb">Ponto de referência, horário de entrega…</span></label></div>
 
-                <h2 class="ck__h">Forma de pagamento</h2>
-                <div class="ck__pays">
-                  <div class="ck__pay"><span class="ck__pay-t">Pagamento pelo WhatsApp<strong data-pay-total></strong><em class="ck__badge">Enviamos os dados de pagamento na conversa</em></span>${icon('chat')}</div>
-                </div>
+                <p class="ck__fine"><span>O pagamento e a entrega são combinados com a nossa equipe pelo WhatsApp, depois que você enviar o pedido.</span></p>
                 <div data-bump></div>
                 <label class="ck__chk"><input type="checkbox" id="co-salvar"${local.get(CLIENTE_KEY, null) ? ' checked' : ''}> <span>Salvar meus dados neste aparelho para a próxima compra</span></label>
                 <div data-co-done></div>
-                <a class="ck__btn" id="co-enviar" href="#" target="_blank" rel="noopener">Finalizar pedido</a>
+                <a class="ck__btn" id="co-enviar" href="#" target="_blank" rel="noopener">${icon('chat')}FINALIZAR PEDIDO NO WHATSAPP</a>
                 <button class="ck__lnk ck__back" type="button" data-ck-go="1">Voltar para a entrega</button>
                 <ul class="ck__trust" aria-label="Garantias">
                   <li>${icon('shield')}<span>Compra segura</span></li>
                   <li>${icon('truck')}<span>Frete grátis</span></li>
                   <li>${icon('return')}<span>Troca em ${(CFG.trocas || {}).prazoTroca || 30} dias</span></li>
                 </ul>
-                <p class="ck__fine"><span>Ao fazer o pedido, você concorda com a nossa <a class="link" href="#privacidade">política de privacidade</a>.</span></p>
+                <p class="ck__fine"><span>Ao finalizar o pedido, você concorda com a nossa <a class="link" href="#privacidade">política de privacidade</a>.</span></p>
                 ${ajuda}
               </div>
 
@@ -2134,7 +2166,7 @@
       const form = $('#co-form');
       const freteBox = $('[data-co-frete]');
       const val = (n) => (form.elements[n] ? form.elements[n].value.trim() : '');
-      const pagamentoAtual = () => 'whatsapp';
+      const pagamentoAtual = () => (form.querySelector('input[name="pagamento"]:checked') || {}).value || 'pix';
 
       /* ---- Etapas: 1 Entrega · 2 Pagamento ---- */
       const stepEls = $$('[data-step]', form);
@@ -2223,6 +2255,7 @@
       form.addEventListener('input', debounce(salvarRascunho, 300));
       form.addEventListener('change', (e) => {
         if (e.target.name === 'frete') { Frete.estado.metodo = e.target.value; Frete.save(); renderResumoCheckout(); renderCarrinho(); }
+        if (e.target.name === 'pagamento') renderResumoCheckout();
         if (e.target.id === 'co-salvar' && !e.target.checked) local.del(CLIENTE_KEY);
         salvarRascunho();
         const f = e.target.name; const er = $(`[data-err-for="${f}"]`, form);
@@ -2331,29 +2364,27 @@
       };
 
       const montarMensagem = () => {
-        const pg = pagamentoAtual();
-        const r = resumoHTML(pg);
+        const r = resumoHTML('pix');
         const L = [];
-        L.push(`*Novo pedido · ${LOJA.nome}*`, '');
-        L.push('*Itens*');
-        r.linhas.forEach((l) => {
-          const sku = (l.p.tamanhos.find((t) => t.tamanho === l.tam) || {}).sku || l.p.id;
-          L.push(`${l.qtd}x ${l.p.nome}`, `   Tamanho ${l.tam} · ${sku} · ${money(l.total)}`);
+        L.push(`⚽🔥 *${LOJA.nome} | PEDIDO*`, '', 'Olá! Gostaria de confirmar meu pedido e realizar o pagamento via PIX.', '', '📦 *PRODUTOS:*');
+        r.linhas.forEach((l, i) => {
+          if (i) L.push('');
+          L.push(`• ${l.p.nome}${l.p.cor && !l.p.nome.includes(l.p.cor) ? ` (${l.p.cor})` : ''}`, `• Numeração: ${l.tam}`, `• Quantidade: ${l.qtd}`, `• Valor: ${money(l.total)}`);
         });
-        if (r.bumpItens.length) {
-          L.push('', `*Personalização* (+${money(r.bumpValor)})`);
-          r.bumpItens.forEach((b) => L.push(`${r.bumpItens.length > 1 ? `Par ${b.i + 1} · ` : ''}${b.p.nome} (tam. ${b.tam})`, `   Pé esquerdo: ${b.esq.trim() || '—'}`, `   Pé direito: ${b.dir.trim() || '—'}`));
+        L.push('', `🏷️ *PROMOÇÃO:* ${r.pr.desconto ? `${paresTxt(r.pr.pares)} por ${money(r.pr.bruto - r.pr.desconto)} (de ${money(r.pr.bruto)}, economia de ${money(r.pr.desconto)})` : `${paresTxt(r.pr.pares)} por ${money(r.pr.bruto)}`}`);
+        const bi = r.bumpItens || [];
+        if (bi.length) {
+          L.push('', `➕ *ADICIONAIS:* ${BUMP_CFG.titulo || 'Personalização'} (+${money(r.bumpValor)})`);
+          bi.forEach((b) => L.push(`• ${bi.length > 1 ? `Par ${b.i + 1} · ` : ''}${b.p.nome} (nº ${b.tam}) · Pé esquerdo: ${b.esq.trim() || '—'} · Pé direito: ${b.dir.trim() || '—'}`));
         }
-        if (r.pr.desconto) L.push('', `Produtos (${paresTxt(r.pr.pares)}): ${money(r.pr.bruto)}`, `${PROMO.titulo}: -${money(r.pr.desconto)}`);
-        if (r.pr.brinde) L.push(`Brinde: ${r.pr.brinde}`);
-        L.push('', `Subtotal: ${money(r.sub)}`);
-        L.push(`Frete (${r.op ? `${r.op.nome}, ${r.op.prazo}` : 'a calcular'}): ${r.op ? (r.op.preco ? money(r.op.preco) : 'grátis') : 'a calcular'}`);
-        L.push(`*Total: ${money(r.total)}*`);
-        L.push('Pagamento: combinar pelo WhatsApp (enviar os dados de pagamento)');
-        L.push('', '*Entrega*', val('nome'), `${val('rua')}, ${val('numero')}${val('compl') ? ` - ${val('compl')}` : ''}`, `${val('bairro')} - ${val('cidade')}/${val('uf')}`, `CEP ${fmtCEP(val('cep'))}`);
-        L.push('', '*Contato*', `WhatsApp: ${val('whats')}`, `CPF: ${val('cpf')}`);
-        if (val('email')) L.push(`E-mail: ${val('email')}`);
-        if (val('obs')) L.push('', `Obs.: ${val('obs')}`);
+        L.push('', `🎁 *BRINDES:* ${r.pr.brinde || 'nenhum'}`);
+        L.push('', `🚚 *ENTREGA:* ${r.op ? `${r.op.nome} · ${r.op.preco ? money(r.op.preco) : 'R$ 0,00'} · ${r.op.prazo}` : 'a definir'}`);
+        L.push('', `💰 *TOTAL: ${money(r.total)}*`);
+        L.push('', `👤 *CLIENTE:* ${val('nome')}`, `📞 ${val('whats')}`);
+        if (val('email')) L.push(`✉️ ${val('email')}`);
+        L.push('', '📍 *ENDEREÇO:*', `CEP ${fmtCEP(val('cep'))}`, `${val('rua')}, ${val('numero')}${val('compl') ? ` - ${val('compl')}` : ''}`, `${val('bairro')} - ${val('cidade')}/${val('uf')}`);
+        if (val('obs')) L.push('', `📝 *OBSERVAÇÕES:* ${val('obs')}`);
+        L.push('', '💳 *PAGAMENTO:* PIX', '', 'Por favor, enviem a chave Pix ou QR Code para que eu possa realizar o pagamento e confirmar meu pedido. ✅');
         return L.join('\n');
       };
 
@@ -2364,11 +2395,12 @@
         salvarRascunho();
         const msg = montarMensagem();
         enviar.href = waLink(msg);
-        Track.ev('generate_lead', { value: resumoHTML(pagamentoAtual()).total, items: Carrinho.linhas().map((l) => Track.item(l.p, l.qtd, l.tam)) });
+        e.preventDefault(); setTimeout(() => { window.location.href = waLink(msg); }, 60);
+        Track.ev('generate_lead', { value: resumoHTML('pix').total, items: Carrinho.linhas().map((l) => Track.item(l.p, l.qtd, l.tam)) });
         const done = $('[data-co-done]');
         done.innerHTML = `<div class="co__done" role="status">
           <h3 class="display">Falta só enviar a mensagem</h3>
-          <p>Abrimos o WhatsApp da loja com o seu pedido. Envie a mensagem para a gente confirmar estoque, frete e pagamento.</p>
+          <p>Abrimos o WhatsApp da loja com o seu pedido. Envie a mensagem para a gente confirmar estoque, pagamento e entrega. Seu carrinho continua salvo até você esvaziar.</p>
           <div class="row">
             <a class="btn btn--primary btn--sm" href="${esc(waLink(msg))}" target="_blank" rel="noopener">${icon('chat')}Abrir o WhatsApp de novo</a>
             <button class="btn btn--ghost btn--sm" type="button" data-copiar>Copiar pedido</button>
@@ -2451,7 +2483,7 @@
       titulo: 'Sobre a loja', lead: 'Uma loja focada em uma coisa só: chuteiras.',
       corpo: `<p>A ${esc(LOJA.nome)} é uma loja online especializada em chuteiras de campo, society, trava mista e futsal. Trabalhamos com linhas próprias, com visual moderno e preço acessível, e organizamos tudo pelo tipo de trava, para você chegar mais rápido na chuteira certa para o piso onde joga.</p>
         <h2>Como trabalhamos</h2>
-        <ul><li>Fotos, medidas e informações de solado em todas as páginas de produto.</li><li>Estoque por tamanho atualizado: o que aparece disponível está pronto para envio.</li><li>Troca de tamanho em até ${TROCAS.prazoTroca} dias e atendimento pelo WhatsApp.</li><li>Pagamento combinado direto pelo WhatsApp, com os dados enviados na conversa.</li></ul>
+        <ul><li>Fotos, medidas e informações de solado em todas as páginas de produto.</li><li>Estoque por tamanho atualizado: o que aparece disponível está pronto para envio.</li><li>Troca de tamanho em até ${TROCAS.prazoTroca} dias e atendimento pelo WhatsApp.</li><li>${PIX_PCT}% de desconto no Pix e parcelamento em até ${PAG.parcelasMax}x sem juros.</li></ul>
         <h2>Fale com a gente</h2>
         <p>WhatsApp ${esc(LOJA.whatsappExibicao || '')} · ${esc(LOJA.email || '')}<br>${esc(LOJA.horario || '')}</p>`
     }),
@@ -2468,6 +2500,8 @@
             ['Como escolho o tamanho certo?', '<p>Meça o pé do calcanhar até a ponta do dedo mais comprido, no fim do dia, e compare com o <button class="link" type="button" data-action="sizeguide">guia de tamanhos</button>. Se ficar entre dois números, escolha o maior.</p>'],
             ['Qual o prazo de entrega?', `<p>${esc(FRETE_CFG.postagem || '')} O prazo de transporte depende da região e da modalidade escolhida. Veja a <a class="link" href="#entrega">tabela de prazos</a>.</p>`],
             ...(PROMO.ativa ? [['Como funciona a promoção?', `<p>${PROMO.pacotes.map((k) => `${paresTxt(k.pares)} por ${money(k.total)}`).join(', ')}. Vale para qualquer combinação de modelos, cores e tamanhos, e o desconto é calculado sozinho no carrinho.${PROMO.brindes.length ? ` Brindes: ${esc(brindesTxt())}.` : ''}</p>`]] : []),
+            ...(TEM_PIX ? [['Como funciona o desconto no Pix?', `<p>Pagando no Pix, você tem ${PIX_PCT}% de desconto sobre o valor dos produtos. O desconto aparece no resumo do pedido quando você escolhe Pix.</p>`]] : []),
+            ...(PAG.somentePix ? [] : [['Em quantas vezes posso parcelar?', `<p>Em até ${PAG.parcelasMax}x sem juros no cartão de crédito, com parcela mínima de ${money(PAG.parcelaMinima)}.</p>`]]),
             ['A chuteira não serviu. Posso trocar?', `<p>Sim. Você tem até ${TROCAS.prazoTroca} dias após o recebimento para trocar o tamanho, desde que a chuteira esteja sem uso e na caixa original. Veja a <a class="link" href="#trocas">política de trocas</a>.</p>`],
             ['Como acompanho meu pedido?', '<p>Assim que o pedido for postado, enviamos o código de rastreamento por WhatsApp e e-mail. Você também pode usar a página de <a class="link" href="#rastreamento">rastreamento</a>.</p>']
           ].map(([q, a]) => `<details><summary>${q}${icon('down')}</summary><div class="acc__body">${a}</div></details>`).join('')}
@@ -2500,7 +2534,7 @@
         <h2>Como solicitar</h2>
         <ol><li>Chame no <a href="${esc(waLink('Olá! Quero solicitar uma troca. Número do pedido: '))}" target="_blank" rel="noopener">WhatsApp</a> ou escreva para ${esc(LOJA.email || '')} com o número do pedido.</li><li>Enviamos as instruções e o código de postagem.</li><li>Leve a chuteira embalada até uma agência dos Correios.</li></ol>
         <h2>Reembolso</h2>
-        <p>O valor é devolvido em até 5 dias úteis após a conferência, na forma combinada com você pelo WhatsApp.</p>`
+        <p>O valor é devolvido por Pix em até 5 dias úteis após a conferência.</p>`
     }),
     entrega: () => ({
       titulo: 'Entrega', lead: 'Enviamos para todo o Brasil.',
@@ -2516,14 +2550,18 @@
     }),
     pagamento: () => {
       const ck = (CFG.checkout || {}).modo || 'whatsapp';
+      const ex = PROMO.pacotes.find((k) => k.pares === 3) || PROMO.maior;
+      const pr = ex ? parcelas(ex.total) : null;
       return {
-        titulo: 'Formas de pagamento', lead: 'O pagamento é combinado diretamente pelo WhatsApp.',
-        corpo: `<h2>Pagamento pelo WhatsApp</h2>
-          <p>Ao finalizar o pedido no site, você é levado ao nosso WhatsApp com o pedido pronto. Na conversa, enviamos os dados de pagamento e confirmamos tudo com você.</p>
+        titulo: 'Formas de pagamento', lead: PAG.somentePix ? 'Aceitamos somente Pix. A chave é enviada pelo WhatsApp ao finalizar o pedido.' : `Pix ou cartão de crédito em até ${PAG.parcelasMax}x sem juros.`,
+        corpo: `<h2>Pix</h2>
+          <p>Pagamento à vista. Ao finalizar o pedido pelo WhatsApp, enviamos a chave Pix ou o QR Code e confirmamos o pagamento por lá.${TEM_PIX ? ` Pagando no Pix você tem ${PIX_PCT}% de desconto sobre os produtos.` : ''}</p>
+          ${PAG.somentePix ? '' : `<h2>Cartão de crédito</h2>
+          <p>Em até ${PAG.parcelasMax}x sem juros, com parcela mínima de ${money(PAG.parcelaMinima)}.${pr && pr.n > 1 ? ` Exemplo: ${paresTxt(ex.pares)} por ${money(ex.total)} saem em ${pr.n}x de ${money(pr.valor)} sem juros.` : ''}</p>`}
           ${PROMO.ativa ? `<h2>${esc(PROMO.titulo)}</h2><p>${PROMO.pacotes.map((k) => `${paresTxt(k.pares)} por ${money(k.total)}`).join(' · ')}. O desconto é calculado sozinho no carrinho, em qualquer combinação de modelos, cores e tamanhos.${PROMO.brindes.length ? ` ${esc(brindesTxt())}.` : ''}</p>` : ''}
           <h2>Como o pagamento acontece</h2>
-          ${ck === 'whatsapp' ? `<ol><li>Você monta o carrinho e finaliza o pedido no site.</li><li>O pedido chega pronto no nosso WhatsApp, com itens, tamanhos, frete e total.</li><li>Confirmamos tudo com você e enviamos os dados de pagamento na conversa.</li><li>Com o pagamento aprovado, o pedido é postado (${esc((FRETE_CFG.postagem || '').toLowerCase().replace(/\.$/, ''))}).</li></ol>
-          <p class="note">Nenhum dado de pagamento é digitado no site. Desconfie de qualquer pessoa que peça pagamento fora do nosso WhatsApp oficial: ${esc(LOJA.whatsappExibicao || '')}.</p>` : '<p>O pagamento é concluído no checkout seguro do intermediador.</p>'}`
+          ${ck === 'whatsapp' ? `<ol><li>Você monta o carrinho e finaliza o pedido no site.</li><li>O pedido chega pronto no nosso WhatsApp, com itens, tamanhos, frete e total.</li><li>${PAG.somentePix ? 'Confirmamos tudo com você e enviamos a chave Pix.' : 'Confirmamos tudo com você e enviamos a chave Pix ou o link de pagamento do cartão.'}</li><li>Com o pagamento aprovado, o pedido é postado (${esc((FRETE_CFG.postagem || '').toLowerCase().replace(/\.$/, ''))}).</li></ol>
+          <p class="note">Nenhum dado de cartão é digitado no site. Desconfie de qualquer pessoa que peça pagamento fora do nosso WhatsApp oficial: ${esc(LOJA.whatsappExibicao || '')}.</p>` : '<p>O pagamento é concluído no checkout seguro do intermediador.</p>'}`
       };
     },
     rastreamento: () => ({
@@ -2834,8 +2872,8 @@
       tag: ['#ffffff', '#0b0d12', '<path d="M3.5 12.2V4.5h7.7l9 9-7.7 7.7z"/><circle cx="8" cy="9" r="1.2"/>'],
       frete: ['#1f6fff', '#fff', '<path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>'],
       seguro: ['#1b9a4a', '#fff', '<path d="M12 2.8l7.5 2.7v6c0 4.6-3.1 8.1-7.5 9.7-4.4-1.6-7.5-5.1-7.5-9.7v-6z"/><path d="M8.6 12l2.5 2.5 4.4-4.8"/>'],
+      pix: ['#13a89a', '#fff', '<path d="M12 2.8l4.2 4.2-4.2 4.2L7.8 7zM12 12.8l4.2 4.2-4.2 4.2L7.8 17zM2.8 12l3.4-3.4M2.8 12l3.4 3.4M21.2 12l-3.4-3.4M21.2 12l-3.4 3.4"/>'],
       brinde: ['#e0a100', '#fff', '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v7.5h14v-7.5M12 8.5v11.5M12 8.5C10 8.5 8 7.6 8 6a2 2 0 013.2-1.4L12 5.5l.8-.9A2 2 0 0116 6c0 1.6-2 2.5-4 2.5z"/>'],
-      chat: ['#13a89a', '#fff', '<path d="M4 5.5h16v10H9.5L5.5 19v-3.5H4z"/>'],
       novo: ['#ffffff', '#0b0d12', '<path d="M12 3l2.4 5.6 6.1.5-4.6 4 1.4 6-5.3-3.2-5.3 3.2 1.4-6-4.6-4 6.1-.5z"/>']
     };
     const selo = (n) => { const d = IC[n]; return d ? `<i class="aviso__ic" style="background:${d[0]};color:${d[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d[2]}</svg></i>` : ''; };
