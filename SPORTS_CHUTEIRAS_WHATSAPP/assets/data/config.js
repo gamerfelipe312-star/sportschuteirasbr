@@ -10,8 +10,8 @@ window.SC_CONFIG = {
     logo: '',
     // WhatsApp: DDI + DDD + número, só dígitos (ex.: 5585999990000).
     // Enquanto estiver com zeros, o botão de finalizar abre um número inválido.
-    whatsapp: '5574999857529',
-    whatsappExibicao: '(74) 99985-7529',
+    whatsapp: '5547996732533',
+    whatsappExibicao: '(47) 99673-2533',
     email: 'atendimento@sportschuteiras.com.br', // confirme o e-mail da loja
     instagram: '', // sem @ — preencher quando o perfil estiver pronto (era: sportschuteiras)
     horario: 'Segunda a sexta, das 9h às 18h. Sábado, das 9h às 13h.',
