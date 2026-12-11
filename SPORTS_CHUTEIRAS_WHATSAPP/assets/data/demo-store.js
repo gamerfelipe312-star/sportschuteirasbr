@@ -31,7 +31,13 @@
   var cfg = ler(K.config);
   if (cfg && typeof cfg === 'object' && window.SC_CONFIG) {
     var C = window.SC_CONFIG;
-    if (cfg.loja) C.loja = Object.assign({}, C.loja, cfg.loja);
+    if (cfg.loja) {
+      // O WhatsApp da loja vem sempre do config.js: um número salvo no navegador não substitui o oficial
+      var loja = Object.assign({}, cfg.loja);
+      delete loja.whatsapp;
+      delete loja.whatsappExibicao;
+      C.loja = Object.assign({}, C.loja, loja);
+    }
     if (cfg.promocao) C.promocao = Object.assign({}, C.promocao, cfg.promocao);
     if (Array.isArray(cfg.avisos)) C.avisos = cfg.avisos;
     if (cfg.frete) C.frete = Object.assign({}, C.frete, cfg.frete);
